@@ -32,6 +32,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto}
 h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 32px;flex-wrap:wrap;margin-bottom:14px}
+.page-head h1{margin:0}
+.kicker{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.author{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.author div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}
+.author dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.author dd{margin:1px 0 0;font-weight:600;font-size:14.5px}
+.author a{color:inherit;text-decoration:none}
+.author a:hover{color:var(--accent)}
 h2{font-size:22px;margin:0 0 12px;font-weight:700;text-wrap:balance}
 h3{font-size:16px;margin:22px 0 8px;font-weight:600}
 p{margin:0 0 10px}
@@ -271,7 +280,17 @@ ul,ol{margin:6px 0 12px;padding-left:22px} li{margin-bottom:5px}
 </head>
 <body>
 <div class="wrap">
-  <h1>Сериалы из клипов</h1>
+  <header class="page-head">
+    <div>
+      <p class="kicker">Тестовое задание · VK Клипы</p>
+      <h1>Сериалы из клипов</h1>
+    </div>
+    <dl class="author">
+      <div><dt>Автор</dt><dd>Мигур Максим</dd></div>
+      <div><dt>Телеграм</dt><dd><a href="https://t.me/miguroff" target="_blank" rel="noopener">@miguroff</a></dd></div>
+      <div><dt>Телефон</dt><dd><a href="tel:+79514152982">+7 (951) 415-29-82</a></dd></div>
+    </dl>
+  </header>
   <p class="lead">Прототип новой функции VK Клипов: автор собирает клипы в серии, зритель видит номер серии, прогресс и подписывается на продолжение. Все серии, авторы и цифры в прототипе вымышлены.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="tb-prototype" data-tab="prototype" aria-selected="true">Прототип</button>
