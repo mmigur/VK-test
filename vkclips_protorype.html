@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сериалы из клипов</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: рабочий стол продакта. Слева телефон с прототипом VK Клипов, справа сценарии для проверки.
+   Вторая вкладка содержит продуктовое обоснование. Внутри телефона всегда тёмная тема VK. */
+:root{
+  --bg:#f3f4f7; --fg:#15171a; --muted:#5b6370; --card:#ffffff; --line:#dcdfe6; --accent:#0a62d6; --soft:#e7f0fe; --chip:#eceef3;
+  --ok:#17794a; --warn:#8f5200; --warn-bg:#fff2dc; --fact:#e3f5ea; --hyp:#fff2dc;
+  --ui:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  /* палитра телефона, значения сняты со скриншотов VK Видео */
+  --p-black:#000; --p-bg:#191919; --p-nav:#0a0a0a; --p-card:#232323; --p-btn:#373737; --p-line:#2b2b2b;
+  --p-text:#ececee; --p-text2:#8e8e93; --p-accent:#0077ff; --p-link:#4d9bff; --p-red:#f2263f; --p-warn:#ffb84d;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e0f11; --fg:#eceef1; --muted:#9aa1ad; --card:#17191c; --line:#2a2d33; --accent:#5aa2ff; --soft:#122640; --chip:#23262c;
+  --ok:#5fd08f; --warn:#ffc266; --warn-bg:#2d2312; --fact:#12301f; --hyp:#2d2312; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e0f11; --fg:#eceef1; --muted:#9aa1ad; --card:#17191c; --line:#2a2d33; --accent:#5aa2ff; --soft:#122640; --chip:#23262c;
+  --ok:#5fd08f; --warn:#ffc266; --warn-bg:#2d2312; --fact:#12301f; --hyp:#2d2312; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.5;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h3{font-size:16px;margin:22px 0 8px;font-weight:600}
+p{margin:0 0 10px}
+.lead{color:var(--muted);max-width:68ch;margin-bottom:18px}
+.tabs{display:flex;gap:6px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg);border-color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:36px;align-items:start}
+.phone-col{min-width:0}
+.phone-scale{position:relative;margin:0 auto}
+.shell{position:absolute;left:0;top:0;width:410px;height:820px;padding:10px;border-radius:56px;background:#111214;box-shadow:0 0 0 2px #2a2c30,0 24px 60px rgba(0,0,0,.28);transform-origin:0 0}
+.screen{position:relative;width:390px;height:800px;overflow:hidden;border-radius:46px;background:var(--p-bg);color:var(--p-text);font-family:var(--ui);font-size:15px;line-height:1.35;isolation:isolate}
+.side{min-width:0}
+.side h2{margin-top:0}
+.grp{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.sc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.sc b{display:block;font-weight:600}
+.sc span{display:block;color:var(--muted);font-size:13.5px}
+.sc[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sc:hover{border-color:var(--accent)}
+.tg{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.tg input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.tg b{font-weight:600;display:block}
+.tg span{color:var(--muted);font-size:13.5px;display:block}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.reset{margin-top:6px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}
+/* обоснование */
+.why{max-width:860px}
+.why section{margin-bottom:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:1px}
+.tag.f{background:var(--fact);color:var(--ok)} .tag.h{background:var(--hyp);color:var(--warn)}
+.tbl{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--chip)} tr:last-child td{border-bottom:0}
+td code,li code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--chip);padding:1px 5px;border-radius:5px}
+ul,ol{margin:6px 0 12px;padding-left:22px} li{margin-bottom:5px}
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:12px 0;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.src a{color:var(--accent)}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.scard h3{margin:0 0 4px;font-size:18px}
+.scard p{color:var(--muted);margin:0}
+.scard dl{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 14px;margin:12px 0 0}
+.scard dt{color:var(--muted);font-size:13px;font-weight:600}
+.scard dd{margin:0}
+.scard .go{margin-top:14px;padding:8px 14px;border-radius:10px;background:var(--soft);color:var(--accent);font-weight:600}
+.why h3:first-child{margin-top:0}
+@media (max-width:640px){.scard dl{grid-template-columns:minmax(0,1fr)}.scard dt{margin-top:6px}}
+@media (max-width:900px){.stage{grid-template-columns:minmax(0,1fr);gap:24px}.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== телефон ===== */
+.screen svg.ic{display:block;flex:none}
+.sbar{position:absolute;left:0;right:0;top:0;height:47px;z-index:60;pointer-events:none;color:#fff;font-weight:600;font-size:16px}
+.sbar .t{position:absolute;left:34px;top:14px}
+.sbar .isl{position:absolute;left:50%;top:11px;width:118px;height:33px;margin-left:-59px;border-radius:20px;background:#000}
+.sbar .r{position:absolute;right:26px;top:15px;font-size:12px;display:flex;gap:6px;align-items:center}
+.sbar .bat{width:24px;height:12px;border-radius:4px;background:#34c759;position:relative}
+.scr{position:absolute;inset:0}
+.scroll{position:absolute;left:0;right:0;top:47px;bottom:84px;overflow-y:auto;scrollbar-width:none}
+.scroll.nonav{bottom:0}
+.scroll::-webkit-scrollbar{display:none}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;padding:8px 6px 0;background:var(--p-bg);border-top:1px solid #222;z-index:30}
+.nav.dark{background:var(--p-nav);border-color:#161616}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#7b7b80;font-size:11.5px;font-weight:500;height:50px}
+.nav button[aria-current="true"]{color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:12px;font-weight:600;font-size:16px;width:100%}
+.btn.w{background:#fff;color:#000} .btn.g{background:var(--p-btn);color:var(--p-text)} .btn.b{background:var(--p-accent);color:#fff}
+.btn.off{background:#2a2a2a;color:#6b6b70;pointer-events:none}
+.btn.sm{height:36px;font-size:14px;border-radius:10px}
+.ibtn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff}
+/* лента клипов */
+.feed{position:absolute;inset:0;background:#000}
+.video{position:absolute;inset:0;bottom:84px;overflow:hidden;background:#000}
+.video svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;left:0;right:0;bottom:0;height:330px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0))}
+.shade.tp{top:0;bottom:auto;height:150px;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0))}
+.ctabs{position:absolute;top:52px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-size:19px;font-weight:600;z-index:5}
+.ctabs span{color:rgba(255,255,255,.6)} .ctabs b{color:#fff}
+.ctabs .s{position:absolute;right:20px;top:-2px;color:#fff}
+.sub{position:absolute;left:0;right:70px;top:52%;text-align:center;font-size:20px;font-weight:700;color:#fff;padding:0 22px;text-shadow:0 2px 10px #000,0 0 3px #000;z-index:2}
+.rail{position:absolute;right:12px;bottom:126px;display:flex;flex-direction:column;gap:18px;align-items:center;z-index:5;color:#fff;font-size:13px;font-weight:500}
+.rail div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.rail hr{width:40px;border:0;border-top:1px solid rgba(255,255,255,.35);margin:0}
+.info{position:absolute;left:14px;right:78px;bottom:96px;z-index:5;color:#fff}
+.pill{display:block;width:100%;text-align:left;background:rgba(40,40,44,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;padding:9px 12px 10px;margin-bottom:12px;border:1px solid rgba(255,255,255,.12)}
+.pill .l1{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.pill .l1 .sp{flex:1}
+.pill .l1 .nw{background:var(--p-accent);font-size:11px;padding:1px 7px;border-radius:999px;font-weight:600}
+.pill .l2{display:block;font-size:12.5px;color:rgba(255,255,255,.7);margin:2px 0 7px 26px}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.segs i.w{background:rgba(255,255,255,.85)} .segs i.c{background:var(--p-accent)} .segs i.l{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 3px,transparent 3px 6px)}
+.auth{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7aa7ff,#3a2f86);flex:none}
+.auth b{font-size:15px;font-weight:600}
+.fol{border:1px solid rgba(255,255,255,.8);border-radius:9px;padding:4px 12px;font-size:14px;font-weight:500}
+.cap{font-size:14.5px;margin-bottom:8px}
+.cap em{font-style:normal;color:rgba(255,255,255,.65)}
+.aud{display:inline-flex;gap:10px;align-items:center;font-size:13px;color:rgba(255,255,255,.75)}
+.aud span{background:rgba(255,255,255,.14);padding:5px 12px;border-radius:10px}
+.pb{position:absolute;left:0;right:0;bottom:84px;height:3px;background:rgba(255,255,255,.18);z-index:6}
+.pb i{display:block;height:100%;width:0;background:#fff}
+.ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.ov.dim{background:rgba(0,0,0,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.spin{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pausei{position:absolute;left:50%;top:44%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:4;color:#fff}
+.end{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+.end .k{font-size:13px;color:rgba(255,255,255,.65);font-weight:500}
+.end .ttl{font-size:21px;font-weight:700;margin-top:-4px;text-wrap:balance}
+.nexth{width:132px;height:176px;border-radius:14px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.nexth .n{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:600;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:8px}
+.ring{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.link{color:var(--p-link);font-weight:500;font-size:15px}
+.subrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:13.5px;text-align:left;width:100%}
+.subrow span{flex:1}
+/* шторки */
+.back{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:84%;background:var(--p-bg);border-radius:22px 22px 0 0;z-index:41;display:flex;flex-direction:column}
+.sheet.anim{animation:up .26s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:4px;border-radius:2px;background:#4a4a4a;margin:9px auto 4px;flex:none}
+.sheet-body{overflow-y:auto;padding:8px 18px 28px;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
+.sh-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.cov{width:72px;height:96px;border-radius:12px;flex:none;position:relative;overflow:hidden}
+.cov i,.th i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-weight:700;font-size:30px;color:rgba(255,255,255,.75)}
+.sh-h h4{margin:2px 0 3px;font-size:20px;font-weight:700;line-height:1.2}
+.mut{color:var(--p-text2);font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.chip{background:var(--p-card);border-radius:999px;padding:4px 11px;font-size:13px;color:#cfcfd3}
+.btns{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.warnb{display:flex;gap:10px;align-items:center;background:#2a2110;color:var(--p-warn);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:4px 0 10px}
+.warnb span{flex:1}
+.warnb button{background:var(--p-warn);color:#000;border-radius:9px;padding:6px 10px;font-weight:600;font-size:13px}
+.sech{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-size:17px;font-weight:600}
+.seas{background:var(--p-card);border-radius:10px;padding:5px 10px;font-size:13.5px;font-weight:500;display:flex;gap:4px;align-items:center}
+.eprow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #222}
+.eprow:last-child{border-bottom:0}
+.th{width:54px;height:72px;border-radius:9px;position:relative;overflow:hidden;flex:none}
+.th i{font-size:22px}
+.th .ck{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:var(--p-accent);display:flex;align-items:center;justify-content:center;color:#fff}
+.th.lk::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.th.lk .lkic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;color:#ddd}
+.eprow .tx{flex:1;min-width:0}
+.eprow .tx b{display:block;font-weight:600;font-size:15.5px}
+.eprow .tx span{display:block;font-size:13px;color:var(--p-text2)}
+.eprow.done .tx b{color:#a9a9ae}
+.badge{background:var(--p-accent);color:#fff;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.mini{height:3px;background:#333;border-radius:2px;margin-top:6px}
+.mini i{display:block;height:100%;background:var(--p-accent);border-radius:2px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;text-align:left;border-bottom:1px solid #222}
+.opt .tx{flex:1} .opt b{display:block;font-weight:600;font-size:16px} .opt span{font-size:13px;color:var(--p-text2)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #555;display:flex;align-items:center;justify-content:center;flex:none}
+.radio.on{border-color:var(--p-accent)} .radio.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--p-accent)}
+.new{background:var(--p-accent);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff}
+.mrow{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid #222}
+.mrow .mi{width:44px;height:44px;border-radius:12px;background:var(--p-card);display:flex;align-items:center;justify-content:center;flex:none}
+.mrow b{display:block;font-weight:600;font-size:16px} .mrow span.s{font-size:13px;color:var(--p-text2)}
+.mrow .tx{flex:1}
+/* подписки */
+.hdr{display:flex;align-items:center;gap:10px;padding:8px 16px 4px;font-size:24px;font-weight:700}
+.hdr .sp{flex:1}
+.logo{width:34px;height:34px;border-radius:9px;position:relative;overflow:hidden;background:linear-gradient(90deg,#0077ff 0 26%,var(--p-red) 26%);flex:none}
+.logo::after{content:"";position:absolute;left:15px;top:9px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.bellw{position:relative}
+.bellw em{position:absolute;right:-6px;top:-6px;background:var(--p-red);color:#fff;border-radius:50%;width:20px;height:20px;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.ft{display:flex;gap:26px;padding:10px 16px 0;border-bottom:1px solid #222;font-size:17px;font-weight:600}
+.ft button{padding:8px 0 10px;color:var(--p-text2);position:relative;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ft button[aria-selected="true"]{color:#fff;border-color:var(--p-link)}
+.ft .dot{position:absolute;right:-9px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--p-accent)}
+.sh2{font-size:19px;font-weight:700;margin:18px 16px 8px}
+.srow{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);margin:0 16px 10px;background:var(--p-card);border-radius:16px;padding:10px;text-align:left}
+.srow .tx{flex:1;min-width:0} .srow b{display:block;font-size:16px;font-weight:600} .srow span.s{font-size:13px;color:var(--p-text2);display:block}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:46px 32px 10px;gap:10px}
+.empty .eic{width:84px;height:84px;border-radius:24px;background:var(--p-card);display:flex;align-items:center;justify-content:center;color:#7b7b80;margin-bottom:6px}
+.empty b{font-size:19px;font-weight:700} .empty p{color:var(--p-text2);font-size:14.5px;margin:0 0 8px}
+.skel{height:18px;border-radius:8px;background:linear-gradient(90deg,#262626,#333,#262626);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* создание */
+.top{display:flex;align-items:center;height:48px;padding:0 8px;position:relative}
+.top .ttl{position:absolute;left:0;right:0;text-align:center;font-size:18px;font-weight:600;pointer-events:none}
+.top button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff;position:relative;z-index:2}
+.steps{display:flex;gap:5px;padding:2px 16px 12px}
+.steps i{flex:1;height:3px;border-radius:2px;background:#333} .steps i.on{background:var(--p-accent)}
+.field{margin:0 16px 12px;background:#1f1f21;border:1px solid var(--p-line);border-radius:14px;padding:0 14px;display:flex;align-items:center;height:56px;gap:8px}
+.field input{flex:1;min-width:0;background:none;border:0;color:var(--p-text);font:inherit;font-size:17px;outline:0;height:100%}
+.field input::placeholder{color:#707075}
+.field.bad{border-color:#e5484d}
+.err{margin:-6px 18px 10px;color:#ff6b70;font-size:13px}
+.cnt{color:#6f6f74;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;margin:0 16px;padding:14px 0;width:calc(100% - 32px);text-align:left}
+.row .tx{flex:1} .row b{display:block;font-weight:400;font-size:18px} .row span.s{display:block;color:var(--p-text2);font-size:14.5px;margin-top:1px}
+.row .ch{color:#6f6f74}
+.hr{height:1px;background:#202020;margin:4px 0}
+.cover{position:relative;height:172px;margin:0 0 14px}
+.cover .ibtn{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.5)}
+.cover .dur{position:absolute;right:12px;bottom:10px;background:rgba(0,0,0,.6);padding:3px 9px;border-radius:8px;font-size:14px}
+.cover .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.avr{display:flex;align-items:center;gap:14px;margin:0 16px 14px;width:calc(100% - 32px);text-align:left;font-size:19px}
+.avr .ava{width:52px;height:52px;background:linear-gradient(135deg,#cfd8e6,#7d8a9d)}
+.tip{display:flex;gap:10px;margin:8px 16px 14px;background:#142338;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#bcd6f7}
+.tip svg{color:var(--p-link);margin-top:1px}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 28px;background:linear-gradient(to top,var(--p-bg) 72%,rgba(25,25,25,0));z-index:10}
+.foot .meta{display:flex;justify-content:space-between;font-size:13.5px;color:var(--p-text2);margin-bottom:8px}
+.gridc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px 130px}
+.clip{position:relative;aspect-ratio:9/14;border-radius:10px;overflow:hidden;text-align:left;border:2px solid transparent}
+.clip .d{position:absolute;left:7px;bottom:6px;font-size:12px;font-weight:600;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px}
+.clip .nb{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:rgba(0,0,0,.25)}
+.clip.sel{border-color:var(--p-accent)} .clip.sel .nb{background:var(--p-accent);border-color:var(--p-accent)}
+.clip .t{position:absolute;left:7px;top:8px;right:34px;font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.2}
+.ord{display:flex;gap:10px;align-items:center;margin:0 16px 8px;background:var(--p-card);border-radius:14px;padding:8px 8px 8px 10px}
+.ord .th{width:42px;height:56px}
+.ord input{flex:1;min-width:0;background:none;border:0;color:var(--p-text);font:inherit;font-size:16px;font-weight:600;outline:0;padding:0}
+.ord .k{font-size:12.5px;color:var(--p-text2)}
+.ord .mv{display:flex;flex-direction:column;gap:2px}
+.ord .mv button{width:34px;height:26px;display:flex;align-items:center;justify-content:center;color:#9a9a9f;border-radius:8px;background:#2c2c2c}
+.ord .mv button[disabled]{opacity:.3}
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 28px 20px;gap:12px}
+.done .okc{width:84px;height:84px;border-radius:50%;background:var(--p-accent);display:flex;align-items:center;justify-content:center}
+.done h4{font-size:24px;margin:6px 0 0;font-weight:700} .done p{color:var(--p-text2);font-size:15px;margin:0}
+#toast{position:absolute;left:18px;right:18px;bottom:104px;z-index:90;background:#2c2c2e;color:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:.22s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+#banner{position:absolute;left:10px;right:10px;top:-120px;z-index:95;background:rgba(58,58,62,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px;padding:12px 14px;display:flex;gap:11px;text-align:left;width:calc(100% - 20px);transition:top .45s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#banner.on{top:50px}
+#banner .ai{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#0077ff,#6a3df0);flex:none;display:flex;align-items:center;justify-content:center}
+#banner small{display:flex;justify-content:space-between;color:#aaa;font-size:12.5px}
+#banner b{display:block;font-size:14.5px;font-weight:600;margin:1px 0}
+#banner span.t{display:block;font-size:14px;color:#ececee;line-height:1.3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Сериалы из клипов</h1>
+  <p class="lead">Прототип новой функции VK Клипов: автор собирает клипы в серии, зритель видит номер серии, прогресс и подписывается на продолжение. Все серии, авторы и цифры в прототипе вымышлены.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tb-prototype" data-tab="prototype" aria-selected="true">Прототип</button>
+    <button role="tab" id="tb-screens" data-tab="screens" aria-selected="false">Экраны</button>
+  </div>
+
+  <div id="tab-prototype" class="stage">
+    <div class="phone-col" id="pcol">
+      <div class="phone-scale" id="pscale">
+        <div class="shell" id="shell">
+          <div class="screen" id="phone">
+            <div class="scr" id="scr"></div>
+            <div id="toast" role="status" aria-live="polite"></div>
+            <button id="banner" data-a="bannerTap" aria-label="Уведомление о новой серии"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <h2>Сценарии</h2>
+      <p class="lead" style="margin-bottom:6px">Кликайте по прототипу как в приложении или переходите сразу к нужному моменту.</p>
+      <div class="grp">Зритель</div>
+      <button class="sc" data-sc="feed"><b>Лента клипов</b><span>Плашка «Сериал · Серия 1 из 6» над подписью автора. Нажмите на неё.</span></button>
+      <button class="sc" data-sc="sheet"><b>Страница сериала</b><span>Список серий, прогресс, подписка и выбор уведомлений.</span></button>
+      <button class="sc" data-sc="end"><b>Конец серии</b><span>Карточка следующей серии с отсчётом и возможностью отмены.</span></button>
+      <button class="sc" data-sc="push"><b>Пуш о новой серии</b><span>Нажмите на уведомление, откроется серия 4 с меткой «Новая».</span></button>
+      <button class="sc" data-sc="following"><b>Подписки → Сериалы</b><span>Продолжить просмотр и список подписок.</span></button>
+      <button class="sc" data-sc="empty"><b>Подписки без сериалов</b><span>Пустое состояние и рекомендация.</span></button>
+      <div class="grp">Автор</div>
+      <button class="sc" data-sc="create"><b>Создать сериал</b><span>Меню «Создать» → «Сериал из клипов», четыре шага до публикации.</span></button>
+      <div class="grp">Состояния</div>
+      <label class="tg"><input type="checkbox" id="f-push"><span><b>Уведомления выключены в системе</b><span>В шторке сериала появится предложение включить их.</span></span></label>
+      <label class="tg"><input type="checkbox" id="f-err"><span><b>Ошибка загрузки серии</b><span>Экран с кнопкой «Повторить».</span></span></label>
+      <label class="tg"><input type="checkbox" id="f-clips"><span><b>У автора нет клипов</b><span>Пустое состояние на шаге выбора клипов.</span></span></label>
+      <button class="reset" data-sc="feed">Сбросить прототип</button>
+      <p class="note">Серия в демо длится 8 секунд независимо от указанной длительности. Цвета сняты со скриншотов VK Видео. Шрифт VK Sans недоступен, использован близкий по рисунку Golos Text, иконки перерисованы.</p>
+    </aside>
+  </div>
+
+  <div id="tab-screens" class="why" hidden>
+    <h2>Описание экранов</h2>
+    <p class="lead">Семь основных экранов для кейса и пять экранов создания сериала. У каждого указано, зачем он нужен, как человек на него попадает, что на нём есть и куда он ведёт. Кнопка «Открыть в прототипе» запускает нужный экран.</p>
+
+    <div class="scard"><h3>1. Лента Клипов с плашкой серии</h3>
+      <p>Зритель видит, что клип часть истории, прямо там, где смотрит.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Вкладка Clips, лента For You. Серийные клипы показываются так же, как обычные.</dd>
+        <dt>Что на экране</dt><dd>Привычные элементы Клипов: вкладки For You и Following, лайк, комментарии, репост, дизлайк, меню, автор с кнопкой Follow, подпись, Original audio, полоса прогресса. Новое: плашка «Сериал · Серия 1 из 6» с названием сериала и серии и шкала из шести сегментов. Просмотренные серии светлые, текущая синяя, невышедшие пунктиром.</dd>
+        <dt>Состояния</dt><dd>Воспроизведение, пауза по тапу, загрузка серии, ошибка загрузки с кнопкой «Повторить», метка «Новая» на свежей серии, колокольчик на плашке после подписки.</dd>
+        <dt>Куда ведёт</dt><dd>Тап по плашке открывает страницу сериала. Когда серия заканчивается, появляется экран «Конец серии».</dd>
+        <dt>Почему так</dt><dd>Плашка стоит над подписью автора и не заходит на правую колонку действий, поэтому не закрывает видео и не ломает привычную раскладку. Шкала показывает прогресс и не требует открывать другой экран.</dd>
+      </dl><button class="go" data-goto="feed">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>2. Страница сериала</h3>
+      <p>Контекст, продолжение с места остановки и подписка. Главный экран конверсии в подписку.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Тап по плашке в ленте, карточка в «Подписки → Сериалы», рекомендация.</dd>
+        <dt>Что на экране</dt><dd>Обложка и название «Ночной подъезд», автор и сезон, «6 серий · вышло 3». Чипы: жанр, «Новые серии по пятницам, 18:00», «Просмотрено 0 из 3». Кнопка «Смотреть серию 1» (после начала «Продолжить: серия N») и кнопка «Подписаться на сериал», которая после подписки превращается в «Вы подписаны · Все новые серии». Список серий: миниатюра с номером, название, длительность и статус.</dd>
+        <dt>Статусы серий</dt><dd>Просмотрена (галочка), идёт сейчас (полоса прогресса), новая (синяя метка), ещё не вышла (замок и дата выхода).</dd>
+        <dt>Состояния</dt><dd>Не подписан, подписан, уведомления выключены в системе (жёлтый блок с кнопкой «Включить»), серия не вышла.</dd>
+        <dt>Куда ведёт</dt><dd>Тап по серии запускает её. Тап по невышедшей показывает дату выхода. Кнопка подписки открывает настройку уведомлений: «Все новые серии», «Только начало сезона», «Не уведомлять», а также «Отписаться».</dd>
+        <dt>Почему так</dt><dd>Это шторка поверх ленты, а не отдельный экран: зритель не теряет место в ленте и возвращается туда же.</dd>
+      </dl><button class="go" data-goto="sheet">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>3. Конец серии</h3>
+      <p>Момент, где мы удерживаем зрителя в истории, чтобы ему не пришлось искать продолжение.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Автоматически, когда серия досмотрена.</dd>
+        <dt>Что на экране</dt><dd>Подпись «Дальше · серия 2 из 6», миниатюра следующей серии с длительностью и кольцом обратного отсчёта на 5 секунд, название серии, кнопка «Смотреть серию 2», ссылка «Отмена». Если зритель не подписан, ниже блок «Подпишитесь, чтобы не пропустить новые серии» с кнопкой «Подписаться».</dd>
+        <dt>Варианты</dt><dd>Следующая серия вышла: отсчёт и автопереход. Не вышла: «Серия 4 выйдет пт, 27 нояб в 18:00» и кнопка «Сообщить о выходе». Финал сезона: «Смотреть сначала».</dd>
+        <dt>Куда ведёт</dt><dd>Кнопка запускает следующую серию, «Отмена» останавливает отсчёт и оставляет карточку без автоперехода.</dd>
+        <dt>Почему так</dt><dd>Отсчёт убирает лишнее нажатие, а отмена оставляет зрителю контроль. Число отмен мы считаем отдельным ограничителем: если оно высокое, автопереход раздражает.</dd>
+      </dl><button class="go" data-goto="end">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>4. Пуш о новой серии</h3>
+      <p>Возвращает подписавшегося зрителя в историю. Главный канал возврата.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Серия вышла по расписанию, зритель подписан и уведомления включены.</dd>
+        <dt>Что на экране</dt><dd>Баннер «VK Клипы · сейчас», заголовок «Вышла серия 4. «Этаж, которого нет»», строка «Ночной подъезд · Мини-кино».</dd>
+        <dt>Куда ведёт</dt><dd>Тап открывает серию 4 в ленте. На плашке стоит метка «Новая».</dd>
+        <dt>Почему так</dt><dd>В тексте указаны номер и название серии. Это конкретнее, чем «новое видео», и повышает шанс открытия. Частота пушей настраивается: «Все новые серии», «Только начало сезона», «Не уведомлять».</dd>
+      </dl><button class="go" data-goto="push">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>5. Подписки → Сериалы</h3>
+      <p>Вход в историю не из ленты и блок «Продолжить».</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Нижняя навигация, вкладка Following, третья вкладка «Сериалы» рядом с Channels и Playlists. Синяя точка на вкладке показывает, что есть новое.</dd>
+        <dt>Что на экране</dt><dd>Блок «Продолжить» с карточкой сериала: миниатюра с номером следующей серии, название, «Дальше: серия 2 из 6», «Не смотрели: 2» или метка «Новая серия», полоса прогресса. Ниже «Рекомендуем».</dd>
+        <dt>Состояния</dt><dd>Есть новая серия, всё вышедшее просмотрено («Следующая серия: пт, 27 нояб»), сезон досмотрен.</dd>
+        <dt>Куда ведёт</dt><dd>Тап по карточке открывает страницу сериала.</dd>
+      </dl><button class="go" data-goto="following">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>6. Подписки → Сериалы, пустое состояние</h3>
+      <p>Объясняет функцию тем, кто ещё ни на что не подписан, и ведёт в ленту.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Вкладка «Сериалы», пока нет подписок.</dd>
+        <dt>Что на экране</dt><dd>Иконка, заголовок «Здесь будут ваши сериалы», пояснение «Подпишитесь на сериал в ленте Клипов, и мы сообщим, когда выйдет новая серия». Ниже блок «Рекомендуем».</dd>
+        <dt>Куда ведёт</dt><dd>Тап по рекомендации открывает страницу сериала.</dd>
+        <dt>Почему так</dt><dd>Пустой экран не просто сообщает «ничего нет», а называет действие, которое его заполнит, и сразу даёт, на что подписаться.</dd>
+      </dl><button class="go" data-goto="empty">Открыть в прототипе</button></div>
+
+    <div class="scard"><h3>7. Меню «Создать»</h3>
+      <p>Точка входа для авторов.</p>
+      <dl>
+        <dt>Как попадают</dt><dd>Кнопка Create в нижней навигации.</dd>
+        <dt>Что на экране</dt><dd>Шторка «Создать» с тремя строками: «Клип», «Видео» и новая «Сериал из клипов» с меткой «Новое» и пояснением «Соберите клипы в серии и подписывайте зрителей на продолжение».</dd>
+        <dt>Куда ведёт</dt><dd>«Сериал из клипов» открывает создание сериала. Остальные строки в прототипе показывают подсказку.</dd>
+        <dt>Почему так</dt><dd>Новая функция встроена в привычное меню создания, поэтому автору не нужно искать её в настройках профиля.</dd>
+      </dl><button class="go" data-goto="create">Открыть в прототипе</button></div>
+
+    <h3>Создание сериала, экраны 8–12</h3>
+    <div class="tbl"><table>
+      <tr><th>Экран</th><th>Зачем</th><th>Что на экране</th><th>Состояния и переходы</th></tr>
+      <tr><td>8. Новый сериал</td><td>Задать название и ритм выхода</td><td>Обложка по кадру серии 1, канал, поле «Название сериала» со счётчиком 0/40, «Описание», «Жанр», «Расписание выхода», подсказка про регулярность</td><td>Если название пустое, поле краснеет, появляется «Введите название сериала», кнопка «Далее» неактивна. Дальше: выбор клипов</td></tr>
+      <tr><td>9. Выберите клипы</td><td>Собрать серии из готовых клипов</td><td>Сетка клипов автора. Порядок выбора становится порядком серий, на плитке стоит номер. Внизу «Выбрано: 3» и «Серии 1–3»</td><td>Нужно минимум 2 клипа. Пустое состояние: «У вас пока нет клипов», кнопка «Снять клип». Дальше: порядок и названия</td></tr>
+      <tr><td>10. Порядок серий</td><td>Проверить порядок и названия</td><td>Список серий с миниатюрой, длительностью, полем названия и стрелками вверх и вниз. Подсказка: «Серия 1 решает, останется ли зритель»</td><td>Стрелки меняют порядок, номера обновляются. Дальше: публикация</td></tr>
+      <tr><td>11. Публикация</td><td>Последняя проверка перед выходом</td><td>Обложка, канал, «Кто может смотреть», «Кто может комментировать», «Время публикации», кнопка «Опубликовать». Построено по образцу экрана «New Video» из VK Видео</td><td>«Время публикации» переключает расписание. Дальше: готово</td></tr>
+      <tr><td>12. Сериал опубликован</td><td>Закрыть сценарий и показать результат</td><td>«Сериал опубликован», название и число серий, «Серия 1 уже в ленте. Серия 2 выйдет в пятницу, 27 нояб в 18:00», кнопки «Посмотреть как зритель» и «Готово»</td><td>«Посмотреть как зритель» запускает ленту с первой серией</td></tr>
+    </table></div>
+    <p>Общие состояния всех экранов: загрузка серии (круговой индикатор и «Загружаем серию 2»), ошибка загрузки («Не удалось загрузить серию», «Повторить»), уведомления выключены в системе. Их можно включить переключателями справа от прототипа.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var scr=$("#scr"), phone=$("#phone"), toastEl=$("#toast"), bannerEl=$("#banner");
+
+/* ---------- данные (демо) ---------- */
+var EP=[
+ {n:1,t:"Звонок в 03:12",d:"0:48",sub:"— Вы тоже слышите этот звонок?",c:["#07121f","#1e4a7a"],g:"#ffd27a"},
+ {n:2,t:"Лифт",d:"0:52",sub:"— Кнопки нет, а он едет.",c:["#150a26","#5a2f86"],g:"#ff8ad8"},
+ {n:3,t:"Чужой ключ",d:"0:44",sub:"— Этот ключ подошёл к двери соседа.",c:["#0a1f1a","#2f7a63"],g:"#9bf0c8"},
+ {n:4,t:"Этаж, которого нет",d:"1:05",sub:"— Кто нажал на тринадцатый?",c:["#240d0a","#8a3524"],g:"#ffb08a"},
+ {n:5,t:"Консьерж молчит",d:"0:58",sub:"— Он знал всё с первого дня.",c:["#0f0f1e","#3d3d7a"],g:"#b9b9ff"},
+ {n:6,t:"Дверь",d:"1:12",sub:"— Открой. Теперь твоя очередь.",c:["#1d1706","#7a5c1b"],g:"#ffe08a"}
+];
+var DATES={4:"пт, 27 нояб",5:"пт, 4 дек",6:"пт, 11 дек"};
+var MYCLIPS=[
+ {id:1,t:"Звонок ночью",d:"0:48",c:["#07121f","#1e4a7a"]},{id:2,t:"Лифт без кнопок",d:"0:52",c:["#150a26","#5a2f86"]},
+ {id:3,t:"Ключ от чужой двери",d:"0:44",c:["#0a1f1a","#2f7a63"]},{id:4,t:"Тринадцатый этаж",d:"1:05",c:["#240d0a","#8a3524"]},
+ {id:5,t:"Консьерж",d:"0:58",c:["#0f0f1e","#3d3d7a"]},{id:6,t:"Последняя дверь",d:"1:12",c:["#1d1706","#7a5c1b"]},
+ {id:7,t:"Бэкстейдж",d:"0:31",c:["#1c1c1c","#505050"]},{id:8,t:"Ответы на вопросы",d:"0:40",c:["#1a1020","#4a3060"]}
+];
+var CADS=["Каждую пятницу в 18:00","Каждый день в 18:00","Все серии сразу"];
+var GENRES=["Драма","Комедия","Триллер","Обучение"];
+var MODES={all:["Все новые серии","Пуш при выходе каждой серии"],season:["Только начало сезона","Один пуш, когда стартует новый сезон"],none:["Не уведомлять","Серии остаются в разделе «Подписки»"]};
+
+/* ---------- иконки ---------- */
+var P={
+ heart:'<path d="M12 20.5s-8-4.9-9.5-10C1.500 7 3.800 4.500 6.800 4.500c2 0 3.600 1 5.200 3.200 1.600-2.200 3.200-3.200 5.200-3.200 3 0 5.300 2.500 4.300 6-1.500 5.100-9.500 10-9.500 10z"/>',
+ comment:'<path d="M4.500 5h15A1.500 1.500 0 0121 6.500v9a1.500 1.500 0 01-1.500 1.500H12l-4.500 3.500V17h-3A1.500 1.500 0 013 15.500v-9A1.500 1.500 0 014.500 5z"/>',
+ share:'<path d="M14.500 4.500l6.500 6.200-6.500 6.300v-3.600c-4.600 0-7.600 1.300-10 4.600.6-5.600 3.900-9 10-9.500V4.500z"/>',
+ thumb:'<path d="M7 10.500V21H3.500V10.500H7zm0 0l3.800-6.800c1.500 0 2.500 1.200 2.200 2.700L12.300 9.500H19a2 2 0 012 2.400l-1.500 6.800a2 2 0 01-2 1.800H7"/>',
+ dots:'<circle cx="5" cy="12" r="1.600" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.600" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.600" fill="currentColor" stroke="none"/>',
+ search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+ bell:'<path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 2h-15l1.500-2z"/><path d="M10 21h4"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>', chev:'<path d="M9 5l7 7-7 7"/>', check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+ play:'<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>', pause:'<path d="M8.500 5v14M15.500 5v14" stroke-width="3"/>',
+ lock:'<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>',
+ up:'<path d="M6 14l6-6 6 6"/>', down:'<path d="M6 10l6 6 6-6"/>', caret:'<path d="M7 10l5 5 5-5"/>',
+ img:'<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="M5 17l5-4 3 2.500 3-3 3 3"/>',
+ stack:'<rect x="4" y="9" width="16" height="11" rx="2.500"/><path d="M7 5.500h10"/><path d="M10.500 12.500v4l3.500-2z" fill="currentColor"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+ vid:'<rect x="4" y="6" width="16" height="12" rx="3"/><path d="M10.500 9.500v5l4-2.500z" fill="currentColor"/>',
+ home:'<rect x="4" y="5" width="16" height="14" rx="4"/><path d="M10.500 9.500v5l4-2.500z" fill="currentColor"/>',
+ clips:'<circle cx="12" cy="14" r="6"/><path d="M9 8L8 4M15 8l1-4"/>',
+ create:'<rect x="4" y="6" width="14" height="13" rx="3.500"/><path d="M9 10.500v4l3.500-2z" fill="currentColor"/><path d="M19 3v5M16.500 5.500h5"/>',
+ following:'<path d="M4 7h12M4 12h8M4 17h8"/><path d="M14.500 16l2.200 2.200L21 13.500"/>',
+ profile:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18c1.500-2.500 3.200-3.500 5.500-3.500s4 1 5.500 3.500"/>',
+ cam:'<path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>'
+};
+function ic(n,s,st){s=s||24;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+P[n]+'</svg>'}
+function grad(c){return 'background:linear-gradient(160deg,'+c[0]+','+c[1]+')'}
+
+/* ---------- состояние ---------- */
+var F={pushOff:false,loadErr:false,noClips:false};
+var S, tPlay=null, tCount=null, tToast=null, tLoad=null, tBan=null;
+function fresh(){return {screen:"feed",ep:1,released:3,playing:true,prog:0,ended:false,loading:false,subscribed:false,mode:"all",
+  watched:{},sheet:null,anim:false,ftab:"series",countdown:null,isNew:false,
+  c:{name:"Ночной подъезд",cad:0,genre:0,picked:[],titles:{}}}}
+S=fresh();
+
+function clearTimers(){clearInterval(tPlay);clearInterval(tCount);clearTimeout(tLoad);clearTimeout(tBan)}
+function toast(t){toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(tToast);tToast=setTimeout(function(){toastEl.classList.remove("on")},2600)}
+function hideBanner(){bannerEl.classList.remove("on")}
+
+/* ---------- воспроизведение (демо) ---------- */
+function setBar(){var b=document.getElementById("bar");if(b)b.style.width=S.prog+"%"}
+function canPlay(){return S.screen==="feed"&&!S.sheet&&S.playing&&!S.loading&&!F.loadErr&&!S.ended}
+function startPlay(){
+  clearInterval(tPlay);
+  if(!canPlay())return;
+  tPlay=setInterval(function(){
+    S.prog+=1.25;
+    if(S.prog>=100){S.prog=100;clearInterval(tPlay);finishEp();return}
+    setBar();
+  },100);
+}
+function finishEp(){
+  S.prog=100;S.ended=true;S.watched[S.ep]=true;
+  clearInterval(tCount);S.countdown=null;
+  render();
+  if(S.ep<S.released){S.countdown=5;render();tCount=setInterval(function(){
+    S.countdown--;
+    if(S.countdown<=0){clearInterval(tCount);loadEp(S.ep+1)}else render();
+  },1000)}
+}
+function loadEp(n){
+  clearTimers();
+  S.screen="feed";S.sheet=null;S.ep=n;S.prog=0;S.ended=false;S.playing=true;S.loading=true;S.countdown=null;
+  render();
+  tLoad=setTimeout(function(){S.loading=false;render();startPlay()},700);
+}
+function setScreen(n){
+  clearInterval(tPlay);clearInterval(tCount);S.countdown=null;S.screen=n;S.sheet=null;render();
+  if(n==="feed")startPlay();
+}
+function openSheet(n){S.sheet=n;S.anim=true;clearInterval(tPlay);render();S.anim=false}
+function closeSheet(){S.sheet=null;render();if(S.screen==="feed")startPlay()}
+
+/* ---------- блоки ---------- */
+function nextToWatch(){for(var i=1;i<=S.released;i++){if(!S.watched[i])return i}return 1}
+function segs(){
+  var h="";
+  for(var i=1;i<=6;i++){
+    var cls=i===S.ep&&S.screen==="feed"?"c":(S.watched[i]?"w":(i>S.released?"l":""));
+    h+='<i class="'+cls+'"></i>';
+  }
+  return h;
+}
+function th(n,cls){var e=EP[n-1];return '<div class="th '+(cls||"")+'" style="'+grad(e.c)+'"><i>'+n+'</i>'+(S.watched[n]?'<span class="ck">'+ic("check",13)+'</span>':'')+(cls==="lk"?'<span class="lkic">'+ic("lock",20)+'</span>':'')+'</div>'}
+function nav(active,dark){
+  var items=[["home","Home"],["clips","Clips"],["create","Create"],["following","Following"],["profile","Profile"]];
+  return '<nav class="nav'+(dark?" dark":"")+'">'+items.map(function(x){
+    return '<button data-a="nav" data-t="'+x[0]+'"'+(x[0]===active?' aria-current="true"':'')+'>'+ic(x[0],26)+'<span>'+x[1]+'</span></button>'}).join("")+'</nav>';
+}
+function statusBar(){
+  return '<div class="sbar"><span class="t">13:41</span><span class="isl"></span><span class="r">LTE <span class="bat"></span></span></div>';
+}
+
+/* ---------- экран: лента клипов ---------- */
+function sceneSVG(e){
+  return '<svg class="scene" viewBox="0 0 390 716" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+  '<defs><linearGradient id="bg'+e.n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+e.c[0]+'"/><stop offset="1" stop-color="'+e.c[1]+'"/></linearGradient>'+
+  '<radialGradient id="gl'+e.n+'" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="'+e.g+'" stop-opacity=".9"/><stop offset="1" stop-color="'+e.g+'" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="390" height="716" fill="url(#bg'+e.n+')"/>'+
+  '<ellipse cx="195" cy="250" rx="210" ry="230" fill="url(#gl'+e.n+')" opacity=".55"/>'+
+  '<rect x="92" y="150" width="206" height="310" rx="6" fill="#05080d" opacity=".85"/>'+
+  '<rect x="104" y="162" width="82" height="136" fill="'+e.g+'" opacity=".85"/><rect x="198" y="162" width="82" height="136" fill="'+e.g+'" opacity=".35"/>'+
+  '<rect x="104" y="310" width="176" height="138" fill="#0a0f16" opacity=".9"/>'+
+  '<path d="M0 560 L390 520 L390 716 L0 716 Z" fill="#05080d" opacity=".7"/>'+
+  '<text x="195" y="640" text-anchor="middle" font-family="Golos Text,system-ui,sans-serif" font-weight="700" font-size="120" fill="#fff" opacity=".08">'+e.n+'</text></svg>';
+}
+function endCard(){
+  var e=EP[S.ep-1], next=S.ep<S.released?EP[S.ep]:null, h='';
+  if(next){
+    h='<div class="end"><span class="k">Дальше · серия '+next.n+' из 6</span>'+
+      '<div class="nexth" style="'+grad(next.c)+'"><i style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:700;font-style:normal;color:rgba(255,255,255,.7)">'+next.n+'</i>'+
+      (S.countdown?'<span class="ring">'+S.countdown+'</span>':'')+'<span class="n">'+next.d+'</span></div>'+
+      '<span class="ttl">'+next.t+'</span>'+
+      '<button class="btn w" data-a="ep" data-n="'+next.n+'">'+ic("play",20)+' Смотреть серию '+next.n+'</button>'+
+      (S.countdown?'<button class="link" data-a="cancelCount">Отмена</button>':'<button class="link" data-a="openSeries">Все серии</button>');
+  }else if(S.ep<6){
+    h='<div class="end"><span class="k">Серия '+S.ep+' из 6 досмотрена</span><span class="ttl">Серия '+(S.ep+1)+' выйдет '+DATES[S.ep+1]+' в 18:00</span>'+
+      '<button class="btn w" data-a="'+(S.subscribed?"toast":"sub")+'" data-t="Пришлём уведомление, когда серия выйдет">'+ic("bell",20)+' '+(S.subscribed?"Вы подписаны":"Сообщить о выходе")+'</button>'+
+      '<button class="link" data-a="ep" data-n="1">Смотреть сначала</button>';
+  }else{
+    h='<div class="end"><span class="k">Конец сезона 1</span><span class="ttl">Вы посмотрели все серии</span>'+
+      '<button class="btn w" data-a="ep" data-n="1">Смотреть сначала</button><button class="link" data-a="toast" data-t="Сезон 2 пока не объявлен">О втором сезоне</button>';
+  }
+  if(!S.subscribed&&next){
+    h+='<div class="subrow"><span>Подпишитесь, чтобы не пропустить новые серии</span><button class="btn g sm" style="width:auto;padding:0 14px" data-a="sub">Подписаться</button></div>';
+  }
+  return '<div class="ov dim">'+h+'</div></div>';
+}
+function feedHTML(){
+  var e=EP[S.ep-1], ov='';
+  if(S.loading){ov='<div class="ov"><div class="spin" role="progressbar" aria-label="Загрузка серии"></div><p style="margin-top:12px;color:#ddd;font-size:14px">Загружаем серию '+S.ep+'</p></div>'}
+  else if(F.loadErr){ov='<div class="ov dim"><div class="end" style="gap:10px"><span class="eic" style="width:64px;height:64px;border-radius:20px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;color:#aaa">'+ic("info",30)+'</span><span class="ttl">Не удалось загрузить серию</span><span class="k" style="max-width:240px">Проверьте соединение. Прогресс сохранён, вы продолжите с этого места.</span><button class="btn w" data-a="retry" style="width:200px">Повторить</button></div></div>'}
+  else if(S.ended){ov=endCard()}
+  var paused=(!S.playing&&!S.ended&&!S.loading&&!F.loadErr)?'<div class="pausei">'+ic("play",34)+'</div>':'';
+  var pill='<button class="pill" data-a="openSeries" aria-label="Открыть страницу сериала">'+
+    '<span class="l1">'+ic("stack",18)+'<span>Сериал · Серия '+e.n+' из 6</span>'+(S.isNew&&e.n>=4?'<span class="nw">Новая</span>':'')+'<span class="sp"></span>'+(S.subscribed?ic("bell",16):'')+ic("chev",16)+'</span>'+
+    '<span class="l2">Ночной подъезд · '+e.t+'</span><span class="segs" style="display:flex">'+segs()+'</span></button>';
+  return '<div class="feed"><div class="video" data-a="toggle">'+sceneSVG(e)+'<div class="shade tp"></div><div class="shade"></div>'+
+    '<div class="sub">'+e.sub+'</div>'+paused+'</div>'+
+    '<div class="ctabs"><b>For You</b><span>Following</span><span class="s">'+ic("search",26)+'</span></div>'+
+    '<div class="rail"><div>'+ic("heart",32)+'54</div><div>'+ic("comment",30)+'1</div><div>'+ic("share",30)+'7</div><hr><div>'+ic("thumb",28,"transform:rotate(180deg)")+'</div><div>'+ic("dots",28)+'</div></div>'+
+    '<div class="info">'+pill+'<div class="auth"><span class="ava"></span><b>Мини-кино</b><span class="fol">Follow</span></div>'+
+    '<div class="cap">Серия '+e.n+'. '+e.t+' <em>… More</em></div><div class="aud"><span>'+ic("vid",14)+' Original audio</span></div></div>'+
+    ov+'<div class="pb"><i id="bar" style="width:'+S.prog+'%"></i></div>'+nav("clips",true)+'</div>';
+}
+
+/* ---------- экран: подписки ---------- */
+function seriesCard(){
+  var done=0,k;for(k in S.watched)if(S.watched[k])done++;
+  var allSeen=done>=S.released, n=allSeen?S.released:nextToWatch(), fresh=S.isNew&&S.released>=4&&!S.watched[S.released];
+  var line=fresh?'<span class="badge">Новая серия</span>':(allSeen?(S.released<6?'Следующая серия: '+DATES[S.released+1]:'Сезон досмотрен'):'Не смотрели: '+(S.released-done));
+  return '<button class="srow" data-a="openSeries"><div class="th" style="width:62px;height:82px;'+grad(EP[n-1].c)+'"><i>'+n+'</i></div>'+
+    '<div class="tx"><b>Ночной подъезд</b><span class="s">Мини-кино · '+(allSeen?'Просмотрено серий: '+done+' из 6':'Дальше: серия '+n+' из 6')+'</span>'+
+    '<span class="s">'+line+'</span>'+
+    '<div class="mini"><i style="width:'+Math.round(done/6*100)+'%"></i></div></div>'+ic("chev",20)+'</button>';
+}
+function followingHTML(){
+  var tabs=[["ch","Channels"],["pl","Playlists"],["series","Сериалы"]];
+  var body='';
+  if(S.ftab==="series"){
+    if(S.subscribed){
+      body='<div class="sh2">Продолжить</div>'+seriesCard()+'<div class="sh2">Рекомендуем</div>'+recCard(true);
+    }else{
+      body='<div class="empty"><div class="eic">'+ic("stack",38)+'</div><b>Здесь будут ваши сериалы</b><p>Подпишитесь на сериал в ленте Клипов, и мы сообщим, когда выйдет новая серия.</p></div>'+
+        '<div class="sh2">Рекомендуем</div>'+recCard(false);
+    }
+  }else{
+    body='<div class="empty"><p>Этот раздел не входит в прототип.</p></div>';
+  }
+  return '<div class="hdr"><span class="logo"></span><span style="font-size:22px">VK Video</span><span class="sp"></span><span class="bellw">'+ic("bell",26)+'<em>8</em></span>'+ic("search",26)+'</div>'+
+    '<div class="ft">'+tabs.map(function(t){return '<button data-a="ftab" data-t="'+t[0]+'" aria-selected="'+(S.ftab===t[0])+'">'+t[1]+(t[0]==="series"&&S.ftab!=="series"?'<span class="dot"></span>':'')+'</button>'}).join("")+'</div>'+body;
+}
+function recCard(inList){
+  var other=[{t:"Курьер судьбы",a:"Студия «Клик»",c:["#0f2030","#2b6a86"],n:5},{t:"Соседка снизу",a:"Лиза Мур",c:["#2a1020","#8a3a5e"],n:8}];
+  var h=inList?'':'<button class="srow" data-a="openSeries"><div class="th" style="width:62px;height:82px;'+grad(EP[0].c)+'"><i>1</i></div><div class="tx"><b>Ночной подъезд</b><span class="s">Мини-кино · 6 серий</span><span class="s">Драма · Новые серии по пятницам</span></div>'+ic("chev",20)+'</button>';
+  other.forEach(function(o){
+    h+='<button class="srow" data-a="toast" data-t="Этот сериал не входит в прототип"><div class="th" style="width:62px;height:82px;'+grad(o.c)+'"><i>1</i></div><div class="tx"><b>'+o.t+'</b><span class="s">'+o.a+' · '+o.n+' серий</span></div>'+ic("chev",20)+'</button>';
+  });
+  return h;
+}
+
+/* ---------- шторки ---------- */
+function epRow(n){
+  var e=EP[n-1], rel=n<=S.released, cur=n===S.ep&&S.screen==="feed"&&!S.ended;
+  var sub=rel?(e.d+(S.watched[n]?" · просмотрено":(cur?" · сейчас":""))):("Выйдет "+DATES[n]+" в 18:00");
+  var right=rel?((S.isNew&&n>=4&&!S.watched[n])?'<span class="badge">Новая</span>':ic("chev",18)):ic("lock",18);
+  return '<button class="eprow'+(S.watched[n]?" done":"")+'" data-a="ep" data-n="'+n+'">'+th(n,rel?"":"lk")+'<div class="tx"><b>Серия '+n+'. '+e.t+'</b><span>'+sub+'</span>'+
+    (cur?'<div class="mini"><i style="width:'+Math.round(S.prog)+'%"></i></div>':'')+'</div>'+right+'</button>';
+}
+function seriesSheet(){
+  var wc=0,k;for(k in S.watched)if(S.watched[k])wc++;
+  var n=nextToWatch(), btns='';
+  btns+='<button class="btn w" data-a="ep" data-n="'+n+'">'+ic("play",20)+' '+(wc?"Продолжить: серия "+n:"Смотреть серию 1")+'</button>';
+  btns+=S.subscribed?'<button class="btn g" data-a="notif">'+ic("bell",20)+' Вы подписаны · '+MODES[S.mode][0]+' '+ic("caret",18)+'</button>'
+                    :'<button class="btn g" data-a="sub">'+ic("bell",20)+' Подписаться на сериал</button>';
+  var warn=(S.subscribed&&F.pushOff&&S.mode!=="none")?'<div class="warnb">'+ic("info",20)+'<span>Уведомления Клипов выключены. Включите их, чтобы узнать о новой серии.</span><button data-a="enablePush">Включить</button></div>':'';
+  var rows='';for(var i=1;i<=6;i++)rows+=epRow(i);
+  return '<div class="sh-h"><div class="cov" style="'+grad(EP[0].c)+'"><i>НП</i></div><div><h4>Ночной подъезд</h4><div class="mut">Мини-кино · Сезон 1</div><div class="mut">6 серий · вышло '+S.released+'</div></div></div>'+
+    '<div class="chips"><span class="chip">Драма</span><span class="chip">Новые серии по пятницам, 18:00</span><span class="chip">Просмотрено '+wc+' из '+S.released+'</span></div>'+
+    '<div class="btns">'+btns+'</div>'+warn+
+    '<div class="sech"><span>Серии</span><span class="seas">Сезон 1 '+ic("caret",16)+'</span></div>'+rows;
+}
+function notifSheet(){
+  var h='<div class="sech" style="margin-top:4px">Уведомления о серии</div><p class="mut" style="margin:0 0 4px">Ночной подъезд · Мини-кино</p>';
+  ["all","season","none"].forEach(function(m){
+    h+='<button class="opt" data-a="mode" data-m="'+m+'"><span class="tx"><b>'+MODES[m][0]+'</b><span>'+MODES[m][1]+'</span></span><span class="radio'+(S.mode===m?" on":"")+'"></span></button>';
+  });
+  h+='<button class="btn g" style="margin-top:16px" data-a="unsub">Отписаться от сериала</button>';
+  return h;
+}
+function createSheet(){
+  return '<div class="sech" style="margin-top:4px">Создать</div>'+
+   '<button class="mrow" data-a="toast" data-t="Камера не входит в прототип"><span class="mi">'+ic("cam",24)+'</span><span class="tx"><b>Клип</b><span class="s">Снять вертикальное видео</span></span></button>'+
+   '<button class="mrow" data-a="toast" data-t="Загрузка видео не входит в прототип"><span class="mi">'+ic("vid",24)+'</span><span class="tx"><b>Видео</b><span class="s">Загрузить с телефона</span></span></button>'+
+   '<button class="mrow" data-a="newSeries"><span class="mi" style="background:#10284a;color:var(--p-link)">'+ic("stack",24)+'</span><span class="tx"><b>Сериал из клипов <span class="new">Новое</span></b><span class="s">Соберите клипы в серии и подписывайте зрителей на продолжение</span></span></button>';
+}
+function sheetHTML(){
+  if(!S.sheet)return '';
+  var body=S.sheet==="series"?seriesSheet():S.sheet==="notif"?notifSheet():createSheet();
+  return '<div class="back" data-a="closeSheet"></div><div class="sheet'+(S.anim?" anim":"")+'" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-body" data-keep="sheet-'+S.sheet+'">'+body+'</div></div>';
+}
+
+/* ---------- создание сериала ---------- */
+function topBar(title,back){return '<div class="top"><button data-a="'+back+'" aria-label="Назад">'+ic("back",26)+'</button><span class="ttl">'+title+'</span></div>'}
+function stepsBar(n){var h='<div class="steps">';for(var i=1;i<=4;i++)h+='<i class="'+(i<=n?"on":"")+'"></i>';return h+'</div>'}
+function c1(){
+  var c=S.c, ok=c.name.trim().length>0;
+  return '<div class="scroll nonav" data-keep="c1">'+topBar("Новый сериал","cquit")+stepsBar(1)+
+    '<div class="cover" style="'+grad(EP[0].c)+'"><span class="ibtn">'+ic("img",22)+'</span><span class="big">Обложка по кадру серии 1</span><span class="dur">6 серий</span></div>'+
+    '<button class="avr" data-a="toast" data-t="Смена канала не входит в прототип"><span class="ava"></span><span style="flex:1">Мини-кино</span><span class="ch">'+ic("chev",20)+'</span></button>'+
+    '<div class="field'+(ok?"":" bad")+'"><input id="nm" type="text" maxlength="40" placeholder="Название сериала" value="'+c.name.replace(/"/g,"&quot;")+'" aria-label="Название сериала"><span class="cnt" id="cnt">'+c.name.length+'/40</span></div>'+
+    '<div class="err" id="nmErr"'+(ok?" hidden":"")+'>Введите название сериала</div>'+
+    '<button class="row" data-a="toast" data-t="Описание не входит в прототип"><span class="tx"><b>Описание</b></span><span class="ch">'+ic("chev",20)+'</span></button><div class="hr"></div>'+
+    '<button class="row" data-a="genre"><span class="tx"><b>Жанр</b><span class="s">'+GENRES[c.genre]+'</span></span><span class="ch">'+ic("chev",20)+'</span></button><div class="hr"></div>'+
+    '<button class="row" data-a="cad"><span class="tx"><b>Расписание выхода</b><span class="s">'+CADS[c.cad]+'</span></span><span class="ch">'+ic("chev",20)+'</span></button><div class="hr"></div>'+
+    '<div class="tip">'+ic("info",20)+'<span>Регулярный день выхода помогает зрителям вернуться. Зрители, подписавшиеся на сериал, получат уведомление о каждой новой серии.</span></div>'+
+    '<div style="height:110px"></div></div>'+
+    '<div class="foot"><button class="btn '+(ok?"w":"off")+'" id="c1n" data-a="cnext">Далее: выбрать клипы</button></div>';
+}
+function c2(){
+  var c=S.c, h='';
+  if(F.noClips){
+    h='<div class="scroll nonav">'+topBar("Выберите клипы","cback")+stepsBar(2)+
+      '<div class="empty"><div class="eic">'+ic("cam",38)+'</div><b>У вас пока нет клипов</b><p>Снимите первый клип, и он станет серией 1 вашего сериала.</p><button class="btn w" style="margin-top:6px" data-a="toast" data-t="Камера не входит в прототип">Снять клип</button><button class="link" data-a="cback" style="margin-top:6px">Назад</button></div></div>';
+    return h;
+  }
+  var grid=MYCLIPS.map(function(m){
+    var idx=c.picked.indexOf(m.id);
+    return '<button class="clip'+(idx>-1?" sel":"")+'" data-a="pick" data-id="'+m.id+'" style="'+grad(m.c)+'" aria-pressed="'+(idx>-1)+'"><span class="t">'+m.t+'</span><span class="nb">'+(idx>-1?(idx+1):"")+'</span><span class="d">'+m.d+'</span></button>';
+  }).join("");
+  var cnt=c.picked.length;
+  return '<div class="scroll nonav" data-keep="c2">'+topBar("Выберите клипы","cback")+stepsBar(2)+
+    '<p class="mut" style="margin:0 16px 10px">Порядок выбора станет порядком серий.</p><div class="gridc">'+grid+'</div></div>'+
+    '<div class="foot"><div class="meta"><span>Выбрано: '+cnt+'</span><span>'+(cnt<2?"Нужно минимум 2 клипа":"Серии 1–"+cnt)+'</span></div><button class="btn '+(cnt>=2?"w":"off")+'" data-a="cnext">Далее: порядок и названия</button></div>';
+}
+function c3(){
+  var c=S.c, rows=c.picked.map(function(id,i){
+    var m=MYCLIPS.filter(function(x){return x.id===id})[0], t=c.titles[id]!=null?c.titles[id]:m.t;
+    return '<div class="ord"><div class="th" style="'+grad(m.c)+'"><i>'+(i+1)+'</i></div><div style="flex:1;min-width:0"><div class="k">Серия '+(i+1)+' · '+m.d+'</div><input type="text" data-title="'+id+'" value="'+t.replace(/"/g,"&quot;")+'" maxlength="40" aria-label="Название серии '+(i+1)+'"></div>'+
+      '<div class="mv"><button data-a="mv" data-id="'+id+'" data-dir="-1"'+(i===0?" disabled":"")+' aria-label="Выше">'+ic("up",18)+'</button><button data-a="mv" data-id="'+id+'" data-dir="1"'+(i===c.picked.length-1?" disabled":"")+' aria-label="Ниже">'+ic("down",18)+'</button></div></div>';
+  }).join("");
+  return '<div class="scroll nonav" data-keep="c3">'+topBar("Порядок серий","cback")+stepsBar(3)+
+    '<div class="tip">'+ic("info",20)+'<span>Серия 1 решает, останется ли зритель. Покажите завязку в первые три секунды.</span></div>'+rows+'<div style="height:110px"></div></div>'+
+    '<div class="foot"><button class="btn w" data-a="cnext">Далее: публикация</button></div>';
+}
+function c4(){
+  var c=S.c, n=c.picked.length;
+  var when=c.cad===2?"Все серии сразу":"Серия 1 сейчас, остальные "+(c.cad===1?"каждый день в 18:00":"по пятницам в 18:00");
+  return '<div class="scroll nonav" data-keep="c4">'+topBar("Новый сериал","cback")+stepsBar(4)+
+    '<div class="cover" style="'+grad(EP[0].c)+'"><span class="ibtn">'+ic("img",22)+'</span><span class="big">'+c.name+'</span><span class="dur">'+n+' серий</span></div>'+
+    '<button class="avr" data-a="toast" data-t="Смена канала не входит в прототип"><span class="ava"></span><span style="flex:1">Мини-кино</span><span class="ch">'+ic("chev",20)+'</span></button>'+
+    '<div class="hr"></div><button class="row" data-a="toast" data-t="Настройка доступа не входит в прототип"><span class="tx"><b>Кто может смотреть</b><span class="s">Все</span></span><span class="ch">'+ic("chev",20)+'</span></button>'+
+    '<div class="hr"></div><button class="row" data-a="toast" data-t="Настройка комментариев не входит в прототип"><span class="tx"><b>Кто может комментировать</b><span class="s">Все</span></span><span class="ch">'+ic("chev",20)+'</span></button>'+
+    '<div class="hr"></div><button class="row" data-a="cad"><span class="tx"><b>Время публикации</b><span class="s">'+when+'</span></span><span class="ch">'+ic("chev",20)+'</span></button><div class="hr"></div>'+
+    '<div class="tip">'+ic("bell",20)+'<span>Подписчики автора увидят сериал в разделе «Подписки → Сериалы», а подписавшиеся на сериал получат уведомление о каждой серии.</span></div><div style="height:100px"></div></div>'+
+    '<div class="foot"><button class="btn w" data-a="cpublish">Опубликовать</button></div>';
+}
+function cdone(){
+  var n=S.c.picked.length, c=S.c;
+  var nx=c.cad===2?"Все "+n+" серий уже доступны зрителям.":"Серия 2 выйдет "+(c.cad===1?"завтра":"в пятницу, 27 нояб")+" в 18:00.";
+  return '<div class="scroll nonav"><div class="done"><div class="okc">'+ic("check",44)+'</div><h4>Сериал опубликован</h4><p>«'+c.name+'» · '+n+' серий. Серия 1 уже в ленте. '+nx+'</p>'+
+    '<div style="width:100%;margin-top:18px;display:flex;flex-direction:column;gap:8px"><button class="btn w" data-a="viewAs">Посмотреть как зритель</button><button class="btn g" data-a="cquit">Готово</button></div></div></div>';
+}
+
+/* ---------- рендер ---------- */
+function render(){
+  var keep={};scr.querySelectorAll("[data-keep]").forEach(function(e){keep[e.dataset.keep]=e.scrollTop});
+  var h=statusBar(), s=S.screen;
+  if(s==="feed")h+=feedHTML();
+  else if(s==="following")h+='<div class="scroll" data-keep="fol">'+followingHTML()+'</div>'+nav("following",false);
+  else if(s==="c1")h+=c1(); else if(s==="c2")h+=c2(); else if(s==="c3")h+=c3(); else if(s==="c4")h+=c4(); else if(s==="cdone")h+=cdone();
+  h+=sheetHTML();
+  scr.innerHTML=h;
+  scr.querySelectorAll("[data-keep]").forEach(function(e){if(keep[e.dataset.keep]!=null)e.scrollTop=keep[e.dataset.keep]});
+}
+
+/* ---------- действия ---------- */
+function subscribe(){
+  S.subscribed=true;S.mode="all";
+  toast(F.pushOff?"Вы подписались. Включите уведомления, чтобы не пропустить серию":"Вы подписались. Сообщим о выходе новой серии");
+  render();
+}
+function act(a,d){
+  switch(a){
+    case "toggle": if(S.ended||S.loading||F.loadErr)return; S.playing=!S.playing;clearInterval(tPlay);render();if(S.playing)startPlay();break;
+    case "openSeries": openSheet("series");break;
+    case "closeSheet": closeSheet();break;
+    case "sub": subscribe();break;
+    case "unsub": S.subscribed=false;S.sheet="series";toast("Вы отписались от сериала");render();break;
+    case "notif": openSheet("notif");break;
+    case "mode": S.mode=d.m;S.sheet="series";toast("Настройка сохранена: "+MODES[d.m][0]);render();break;
+    case "enablePush": F.pushOff=false;$("#f-push").checked=false;toast("Уведомления включены");render();break;
+    case "ep":
+      var n=+d.n;
+      if(n>S.released){toast(S.subscribed?"Серия выйдет "+DATES[n]+". Мы пришлём уведомление":"Серия выйдет "+DATES[n]+". Подпишитесь, и мы напомним");return}
+      loadEp(n);break;
+    case "cancelCount": clearInterval(tCount);S.countdown=null;render();break;
+    case "retry": F.loadErr=false;$("#f-err").checked=false;loadEp(S.ep);break;
+    case "nav":
+      if(d.t==="clips")setScreen("feed");
+      else if(d.t==="following")setScreen("following");
+      else if(d.t==="create")openSheet("create");
+      else toast("Этот раздел не входит в прототип");
+      break;
+    case "ftab": S.ftab=d.t;render();break;
+    case "newSeries": S.sheet=null;S.c.picked=[];S.c.titles={};S.screen="c1";render();break;
+    case "cquit": setScreen("feed");break;
+    case "cback": S.screen=({c2:"c1",c3:"c2",c4:"c3"})[S.screen]||"c1";render();break;
+    case "cnext":
+      if(S.screen==="c1"){if(!S.c.name.trim())return;S.screen="c2"}
+      else if(S.screen==="c2"){if(S.c.picked.length<2)return;S.screen="c3"}
+      else if(S.screen==="c3")S.screen="c4";
+      render();break;
+    case "cad": S.c.cad=(S.c.cad+1)%CADS.length;render();break;
+    case "genre": S.c.genre=(S.c.genre+1)%GENRES.length;render();break;
+    case "pick":
+      var id=+d.id,i=S.c.picked.indexOf(id);
+      if(i>-1)S.c.picked.splice(i,1);else S.c.picked.push(id);
+      render();break;
+    case "mv":
+      var id2=+d.id,dir=+d.dir,p=S.c.picked,j=p.indexOf(id2),k2=j+dir;
+      if(k2<0||k2>=p.length)return;
+      p[j]=p[k2];p[k2]=id2;render();break;
+    case "cpublish": S.screen="cdone";render();break;
+    case "viewAs": S.subscribed=false;S.watched={};loadEp(1);break;
+    case "toast": toast(d.t||"Не входит в прототип");break;
+    case "bannerTap": hideBanner();S.isNew=true;S.released=4;loadEp(4);break;
+  }
+}
+
+/* ---------- события ---------- */
+phone.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;
+  if(b.id==="banner"||b.dataset.a==="bannerTap"){act("bannerTap",b.dataset);return}
+  act(b.dataset.a,b.dataset);
+});
+phone.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="nm"){
+    S.c.name=t.value;var ok=t.value.trim().length>0;
+    $("#cnt").textContent=t.value.length+"/40";
+    $("#nmErr").hidden=ok;t.parentNode.classList.toggle("bad",!ok);
+    var bt=$("#c1n");bt.className="btn "+(ok?"w":"off");
+  }else if(t.dataset&&t.dataset.title){S.c.titles[t.dataset.title]=t.value}
+});
+
+/* сценарии */
+var curSc=null;
+function scenario(name){
+  clearTimers();hideBanner();S=fresh();curSc=name;
+  document.querySelectorAll(".sc").forEach(function(b){b.setAttribute("aria-current",b.dataset.sc===name&&name!=="feed"?"true":"false")});
+  if(name==="feed"){S.screen="feed";render();loadEp(1);return}
+  if(name==="sheet"){S.screen="feed";S.prog=30;render();openSheet("series");return}
+  if(name==="end"){S.screen="feed";S.prog=100;S.watched[1]=true;render();finishEp();return}
+  if(name==="push"){S.subscribed=true;S.watched={1:true,2:true,3:true};S.ep=3;S.released=3;S.screen="following";render();
+    var ep4=EP[3];
+    bannerEl.innerHTML='<span class="ai">'+ic("clips",22)+'</span><span style="flex:1;min-width:0"><small><span>VK Клипы</span><span>сейчас</span></small><b>Вышла серия 4. «'+ep4.t+'»</b><span class="t">Ночной подъезд · Мини-кино</span></span>';
+    tBan=setTimeout(function(){bannerEl.classList.add("on")},500);return}
+  if(name==="following"){S.subscribed=true;S.watched={1:true};S.ep=2;S.released=3;S.screen="following";render();return}
+  if(name==="empty"){S.screen="following";render();return}
+  if(name==="create"){S.screen="feed";S.prog=40;render();openSheet("create");return}
+}
+document.querySelectorAll("[data-sc]").forEach(function(b){b.addEventListener("click",function(){scenario(b.dataset.sc)})});
+$("#f-push").addEventListener("change",function(e){F.pushOff=e.target.checked;render()});
+$("#f-err").addEventListener("change",function(e){F.loadErr=e.target.checked;clearInterval(tPlay);if(S.screen==="feed"){if(F.loadErr)render();else loadEp(S.ep)}});
+$("#f-clips").addEventListener("change",function(e){F.noClips=e.target.checked;if(S.screen==="c1"||S.screen==="c2"){S.screen="c2";render()}else{scenario("create")}});
+
+/* масштаб телефона */
+function fit(){
+  var col=$("#pcol"), w=col.clientWidth, sc=$("#pscale"), sh=$("#shell");
+  if(!w)return;
+  var s=Math.min(1,w/410);
+  sc.style.width=(410*s)+"px";sc.style.height=(820*s)+"px";sh.style.transform="scale("+s+")";
+}
+window.addEventListener("resize",fit);
+
+/* вкладки и хэш */
+function tab(name){
+  if(["prototype","screens"].indexOf(name)<0)name="prototype";
+  ["prototype","screens"].forEach(function(t){
+    $("#tab-"+t).hidden=(t!==name);$("#tb-"+t).setAttribute("aria-selected",t===name);
+  });
+  if(name==="prototype")fit();
+}
+document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){
+  tab(b.dataset.tab);try{history.replaceState(null,"","#"+b.dataset.tab)}catch(e){}
+})});
+window.addEventListener("hashchange",function(){tab(location.hash.slice(1))});
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){
+  tab("prototype");try{history.replaceState(null,"","#prototype")}catch(e){}
+  scenario(b.dataset.goto);window.scrollTo(0,0);
+})});
+
+tab(location.hash.slice(1));
+scenario("feed");
+fit();
+})();
+</script>
+
+</body>
+</html>
